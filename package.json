@@ -1,0 +1,9 @@
+{
+  "name": "undertale-purple",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UNDERTALE: PURPLE \u2014 The Story of Perseverance (Mobile + PC + Web Fan RPG)",
+  "scripts": {
+    "build": "node scripts/stage-web.mjs"
+  }
+}
