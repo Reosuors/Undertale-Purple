@@ -1,4 +1,5 @@
-* {
+/* UNDERTALE: PURPLE — Pure Pitch-Black Authentic 4:3 Framing */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -8,347 +9,253 @@
 html, body {
   width: 100%;
   height: 100%;
-  background: #06030c;
-  color: #f3ebff;
-  font-family: "Cairo", system-ui, -apple-system, sans-serif;
+  background: #000000;
+  color: #ffffff;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  font-family: 'Press Start 2P', 'Cairo', monospace;
 }
 
-#game-shell {
-  width: 100%;
+#ut-shell {
+  position: relative;
+  width: 100vw;
   height: 100dvh;
+  background: #000000;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  background:
-    radial-gradient(circle at 50% 25%, rgba(140, 48, 224, 0.22), transparent 58%),
-    linear-gradient(180deg, #090414 0%, #05020a 100%);
-  padding: env(safe-area-inset-top, 6px) 10px env(safe-area-inset-bottom, 8px);
+  justify-content: center;
 }
 
-#top-bar {
-  width: 100%;
-  max-width: 820px;
+/* Discreet outer corner controls — pure black & white, zero web-app chrome */
+#ut-utils {
+  position: fixed;
+  top: max(6px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 30;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 4px;
-  flex-shrink: 0;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: #e6c2ff;
-}
-
-.brand-heart {
-  color: #c84bff;
-  font-size: 15px;
-  text-shadow: 0 0 10px rgba(200, 75, 255, 0.9);
-}
-
-.bar-actions {
-  display: flex;
-  align-items: center;
   gap: 6px;
+  direction: ltr;
 }
 
-.tool-btn {
-  background: rgba(28, 14, 48, 0.9);
-  border: 1.5px solid #6b3da3;
-  color: #f5ebff;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 12px;
-  padding: 5px 10px;
-  border-radius: 6px;
+.ut-util {
+  background: #000000;
+  color: #999999;
+  border: 2px solid #444444;
+  border-radius: 0;
+  padding: 4px 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  line-height: 1;
   cursor: pointer;
-  transition: transform 0.08s, border-color 0.15s, background 0.15s;
+  opacity: 0.65;
+  transition: opacity 0.12s, border-color 0.12s, color 0.12s;
 }
 
-.tool-btn:hover, .tool-btn.active {
-  border-color: #d77aff;
-  background: rgba(96, 36, 158, 0.65);
+.ut-util:hover, .ut-util:active, .ut-util.active {
+  opacity: 1;
+  color: #ffff00;
+  border-color: #ffffff;
 }
 
-.tool-btn:active {
-  transform: scale(0.95);
-}
-
-#stage-wrap {
+/* 4:3 Razor-Sharp Undertale Stage */
+#ut-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
   flex: 1 1 auto;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-height: 0;
-  padding: 4px 0;
 }
 
-#canvas-frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  height: 100%;
-  max-height: 600px;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  border: 3px solid #7d40bf;
-  border-radius: 8px;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 0 38px rgba(175, 65, 255, 0.30);
-  overflow: hidden;
-}
-
-#game-canvas {
-  width: 100%;
-  height: 100%;
+#game {
   display: block;
+  background: #000000;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-}
-
-#controls-hint {
-  font-size: 12px;
-  color: #a98bc9;
-  padding: 6px 8px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-/* ==================== MOBILE ARCADE TOUCH DECK ==================== */
-#touch-deck {
-  display: none;
-  width: 100%;
-  max-width: 520px;
-  padding: 12px 14px 18px;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  flex-shrink: 0;
-  background: linear-gradient(180deg, rgba(26, 12, 48, 0.92), rgba(9, 4, 18, 0.98));
-  border: 1.5px solid #482470;
-  border-radius: 16px 16px 10px 10px;
-  box-shadow: inset 0 1px 0 rgba(215, 122, 255, 0.25);
-}
-
-.deck-strip {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgba(12, 6, 24, 0.85);
-  border: 1px solid rgba(138, 79, 209, 0.35);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #d7a8ff;
-}
-
-.deck-pill-ar {
-  color: #ffd966;
-  letter-spacing: 0;
-}
-
-.deck-controls {
-  flex: 1 1 auto;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 4px;
-}
-
-#game-shell.show-pad #touch-deck {
-  display: flex;
-}
-
-#game-shell.show-pad #controls-hint {
-  display: none;
-}
-
-#game-shell.show-pad #canvas-frame {
-  width: 100%;
-  height: auto;
+  outline: none;
+  width: min(100vw, calc(100dvh * 4 / 3));
+  height: min(100dvh, calc(100vw * 3 / 4));
+  max-width: 100%;
   max-height: 100%;
 }
 
-/* Cross D-Pad */
-#dpad {
-  position: relative;
-  width: 146px;
-  height: 146px;
-  flex-shrink: 0;
-  touch-action: none;
+/* When touch controls are visible on portrait mobile, dock 4:3 game cleanly on top */
+#ut-shell.has-controls {
+  justify-content: space-between;
 }
 
-.dpad-arm {
-  position: absolute;
-  background: #1a102b;
-  border: 2px solid #6b3ca6;
-  color: #e6c6ff;
+#ut-shell.has-controls #ut-stage {
+  flex: 0 0 auto;
+  width: 100vw;
+  padding-top: max(30px, env(safe-area-inset-top));
+}
+
+#ut-shell.has-controls #game {
+  width: min(100vw, calc((100dvh - 255px) * 4 / 3));
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+/* Authentic Sharp-Cornered Undertale Retro Mobile Controller */
+#ut-controls {
+  width: 100%;
+  max-width: 520px;
+  flex: 1 1 auto;
+  min-height: 210px;
+  max-height: 270px;
+  background: #000000;
+  border-top: 2px solid #2a2a2a;
+  padding: 12px 18px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: ltr;
+  gap: 12px;
+}
+
+#ut-controls.hidden {
+  display: none !important;
+}
+
+.ut-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 3px;
+}
+
+.dpad-btn {
+  background: #0a0a0a;
+  border: 2px solid #ffffff;
+  border-radius: 0;
+  color: #ffffff;
+  font-size: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  font-weight: 800;
-  pointer-events: none;
-  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  touch-action: none;
 }
 
-.dpad-up    { top: 2px; left: 48px; width: 50px; height: 50px; border-radius: 10px 10px 4px 4px; }
-.dpad-down  { bottom: 2px; left: 48px; width: 50px; height: 50px; border-radius: 4px 4px 10px 10px; }
-.dpad-left  { left: 2px; top: 48px; width: 50px; height: 50px; border-radius: 10px 4px 4px 10px; }
-.dpad-right { right: 2px; top: 48px; width: 50px; height: 50px; border-radius: 4px 10px 10px 4px; }
-.dpad-center {
-  position: absolute;
-  left: 48px; top: 48px; width: 50px; height: 50px;
-  background: #140b24;
-  border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  color: #c84bff; font-size: 14px; pointer-events: none;
+.dpad-btn.pressed, .dpad-btn:active {
+  background: #c84bff;
+  border-color: #ffff00;
+  color: #000000;
 }
 
-.dpad-arm.pressed {
-  background: #6b23b8;
-  border-color: #f0b8ff;
-  color: #fff;
-  box-shadow: 0 0 14px rgba(200, 75, 255, 0.85);
-}
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-center { grid-column: 2; grid-row: 2; background: #111111; border: 2px solid #333333; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
 
-/* Action Buttons (Z, X, MENU) */
-.action-pad {
+.ut-actions {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
 }
 
-.ab-row {
+.ut-ab-row {
   display: flex;
-  align-items: center;
   gap: 14px;
+  align-items: center;
 }
 
 .act-btn {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 2.5px solid #8a4fd1;
-  background: radial-gradient(circle at 35% 30%, #3a1966, #18092c);
-  color: #fff;
+  background: #0a0a0a;
+  border: 3px solid #ffffff;
+  border-radius: 0;
+  color: #ffffff;
+  font-family: 'Press Start 2P', 'Cairo', monospace;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  gap: 4px;
   touch-action: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
 }
 
-.act-btn .btn-key {
+.act-z {
+  width: 72px;
+  height: 72px;
+  border-color: #c84bff;
+  color: #ffff00;
   font-size: 20px;
-  font-weight: 900;
-  line-height: 1;
 }
 
-.act-btn .btn-sub {
-  font-size: 10px;
-  font-weight: 700;
-  opacity: 0.88;
-  margin-top: 2px;
+.act-x {
+  width: 64px;
+  height: 64px;
+  border-color: #ff7f27;
+  color: #ff7f27;
+  font-size: 18px;
 }
 
-#touch-z {
-  border-color: #d77aff;
-  background: radial-gradient(circle at 35% 30%, #6e24ba, #2c0d52);
-  box-shadow: 0 0 18px rgba(200, 75, 255, 0.42);
-}
-
-#touch-x {
-  border-color: #ffd966;
-  background: radial-gradient(circle at 35% 30%, #5c3d16, #241607);
-}
-
-#touch-c {
-  width: 112px;
-  height: 36px;
-  border-radius: 18px;
+.act-c {
+  width: 150px;
+  height: 40px;
   flex-direction: row;
-  gap: 6px;
-  border-color: #7d57b3;
-  background: #1a0f2e;
+  border-width: 2px;
+  border-color: #aaaaaa;
+  color: #ffffff;
+  font-size: 11px;
 }
 
-#touch-c .btn-key { font-size: 13px; }
-#touch-c .btn-sub { font-size: 11px; margin-top: 0; }
-
-.act-btn.pressed {
-  transform: scale(0.92);
-  filter: brightness(1.35);
+.act-sub {
+  font-family: 'Cairo', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #dddddd;
 }
 
-/* Portrait phone tuning */
-@media (max-width: 600px) and (orientation: portrait) {
-  #game-shell {
-    padding: 4px 6px 6px;
-  }
-  #stage-wrap {
-    flex: 0 1 auto;
-    width: 100%;
-    padding: 2px 0;
-  }
-  #canvas-frame {
-    width: 100%;
-    height: auto;
-    border-width: 2px;
-  }
-  #touch-deck {
-    flex: 1 0 auto;
-    margin-top: 6px;
-    padding: 14px 16px 22px;
-  }
+.act-btn.pressed, .act-btn:active {
+  background: #c84bff;
+  border-color: #ffff00;
+  color: #000000;
 }
 
-/* Landscape phone tuning */
-@media (max-height: 520px) and (orientation: landscape) {
-  #game-shell.show-pad {
-    position: relative;
+.act-btn.pressed .act-sub, .act-btn:active .act-sub {
+  color: #000000;
+}
+
+/* Landscape mobile: overlay controls neatly on bottom corners outside center */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ut-shell.has-controls #ut-stage {
+    padding-top: 0;
+    height: 100dvh;
+    flex: 1 1 auto;
   }
-  #game-shell.show-pad #stage-wrap {
-    padding: 2px 150px;
-  }
-  #game-shell.show-pad #canvas-frame {
+  #ut-shell.has-controls #game {
+    height: 100dvh;
     width: auto;
-    height: 100%;
   }
-  .deck-strip { display: none; }
-  #game-shell.show-pad #touch-deck {
+  #ut-controls {
     position: fixed;
-    inset: 40px 8px 8px 8px;
+    inset: auto 0 0 0;
     max-width: none;
     background: transparent;
-    border: none;
+    border-top: none;
     pointer-events: none;
-    padding: 0 6px;
+    padding: 8px 16px;
+    min-height: 0;
   }
-  #dpad, .action-pad {
+  .ut-dpad, .ut-actions {
     pointer-events: auto;
-    opacity: 0.85;
+    opacity: 0.78;
   }
+  .ut-dpad {
+    grid-template-columns: repeat(3, 42px);
+    grid-template-rows: repeat(3, 42px);
+  }
+  .act-z { width: 58px; height: 58px; font-size: 16px; }
+  .act-x { width: 52px; height: 52px; font-size: 14px; }
+  .act-c { width: 120px; height: 34px; }
 }

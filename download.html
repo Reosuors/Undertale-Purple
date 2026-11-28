@@ -3,122 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تحميل UNDERTALE: PURPLE — أندرتيل: الروح البنفسجية</title>
-  <meta name="description" content="العب وحمّل UNDERTALE: PURPLE (قصة روح المثابرة) على الويب والأندرويد والويندوز والماك." />
-  <meta property="og:title" content="UNDERTALE: PURPLE — تحميل اللعبة لكل الأجهزة" />
-  <meta property="og:image" content="./og.jpg" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title>UNDERTALE: PURPLE — تحميل اللعبة لكل الأجهزة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      background: #000000;
+      color: #ffffff;
+      font-family: 'Cairo', sans-serif;
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 10%, #240c45 0%, #090412 58%, #040208 100%);
-      color: #f4ecff;
-      font-family: "Cairo", system-ui, sans-serif;
-      padding: 24px 16px 48px;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    .hero {
-      text-align: center;
-      padding: 28px 20px;
-      border: 2px solid #7d40bf;
-      border-radius: 16px;
-      background: rgba(14, 7, 28, 0.88);
-      box-shadow: 0 0 40px rgba(175, 65, 255, 0.28);
-      margin-bottom: 22px;
-    }
-    .hero img { width: 72px; height: 72px; image-rendering: pixelated; border-radius: 14px; margin-bottom: 10px; }
-    h1 { font-size: 28px; color: #fff; margin-bottom: 4px; }
-    .sub { color: #ffd966; font-size: 15px; margin-bottom: 16px; }
-    .play-now {
-      display: inline-block;
-      background: linear-gradient(135deg, #a83bf5, #6c21bd);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 17px;
-      padding: 12px 28px;
-      border-radius: 10px;
-      border: 2px solid #e7b5ff;
-      box-shadow: 0 0 22px rgba(200, 75, 255, 0.5);
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .card {
-      background: rgba(18, 9, 34, 0.9);
-      border: 1.5px solid #4e2b7d;
-      border-radius: 14px;
-      padding: 18px;
+      padding: 28px 16px 48px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      justify-content: center;
     }
-    .card h2 { font-size: 18px; color: #e8c6ff; }
-    .card p { font-size: 13px; color: #b8a0d6; line-height: 1.6; }
-    .dl-btn {
-      display: block;
+    .wrap { width: 100%; max-width: 720px; }
+    .box {
+      border: 4px solid #ffffff;
+      background: #000000;
+      padding: 24px 22px;
+      margin-bottom: 18px;
+    }
+    .logo {
+      font-family: 'Press Start 2P', monospace;
       text-align: center;
-      background: #231140;
-      border: 1.5px solid #9c52e8;
-      color: #fff;
-      text-decoration: none;
-      font-weight: 700;
-      padding: 10px 14px;
-      border-radius: 9px;
+      font-size: clamp(22px, 5vw, 34px);
+      letter-spacing: 3px;
+      margin-bottom: 8px;
     }
-    .dl-btn:hover { background: #4a1e82; border-color: #ffd966; }
-    .foot { text-align: center; margin-top: 24px; color: #8c70b0; font-size: 13px; }
-    .foot a { color: #d77aff; }
+    .sub {
+      font-family: 'Press Start 2P', monospace;
+      text-align: center;
+      color: #d46bff;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .desc {
+      text-align: center;
+      color: #dddddd;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: block;
+      text-decoration: none;
+      border: 3px solid #ff7f27;
+      color: #ff7f27;
+      background: #000000;
+      padding: 14px 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+      transition: 0.12s;
+    }
+    .btn:hover { border-color: #ffff00; color: #ffff00; }
+    .btn.primary { border-color: #c84bff; color: #ffff00; }
+    .btn small { display: block; font-size: 12px; color: #aaaaaa; margin-top: 4px; font-weight: 700; }
+    .note { color: #cccccc; font-size: 14px; line-height: 1.8; }
+    .note strong { color: #ffff00; }
+    .lang-bar { text-align: left; margin-bottom: 12px; direction: ltr; }
+    .lang-btn {
+      background: #000; color: #fff; border: 2px solid #fff;
+      font-family: 'Press Start 2P', monospace; font-size: 10px; padding: 6px 10px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <section class="hero">
-      <img src="./icons/icon-192.png" alt="Undertale Purple" />
-      <h1>UNDERTALE: PURPLE 💜</h1>
-      <p class="sub">أندرتيل: الروح البنفسجية — قصة المثابرة (3 فصول · قتال الخيوط البنفسجية · 3 نهايات)</p>
-      <a class="play-now" href="https://undertale-purple.sites.tab.bot/">🎮 العب فوراً على المتصفح</a>
-    </section>
-
-    <section class="grid">
-      <div class="card">
-        <div>
-          <h2>📱 أندرويد (Android APK)</h2>
-          <p>تطبيق كامل مع أزرار لمس مريحة تعمل بالطول والعرض بدون إنترنت. افتح الملف وفعّل التثبيت من مصادر غير معروفة.</p>
-        </div>
-        <a class="dl-btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple.apk">تحميل UndertalePurple.apk</a>
+    <div class="lang-bar">
+      <button class="lang-btn" onclick="toggleL()" id="lbtn">ENGLISH</button>
+    </div>
+    <div class="box">
+      <div class="logo">UNDERTALE</div>
+      <div class="sub">♥ PURPLE ♥</div>
+      <p class="desc" id="t-desc">
+        أندرتيل: الروح البنفسجية — قصة «بيرسي» (روح المثابرة) الكاملة بطابع أندرتيل الأصلي 100%: مقدمة مصوّرة بالبيكسل، وحوش أبيض وأسود مفصّلة، نظام القتال بالخيوط البنفسجية، متجر برامبل، قاعة الحكم، و3 نهايات حقيقية.
+      </p>
+      <div class="grid">
+        <a class="btn primary" href="https://undertale-purple.sites.tab.bot/" id="b-web">▶ العب الآن على الويب<small>موبايل وكمبيوتر — بدون تثبيت</small></a>
+        <a class="btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple.apk" id="b-apk">📱 أندرويد (APK)<small>تثبيت مباشر على الجوال</small></a>
+        <a class="btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple-Setup.exe" id="b-win">💻 ويندوز (Setup.exe)<small>نسخة الكمبيوتر الكاملة</small></a>
+        <a class="btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple.dmg" id="b-mac">🖥️ ماك (DMG)<small>macOS Universal</small></a>
+        <a class="btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple-Web.zip" id="b-zip">📦 ملفات الويب (ZIP)<small>الكود الكامل للعب أوفلاين</small></a>
       </div>
-
-      <div class="card">
-        <div>
-          <h2>💻 ويندوز (Windows)</h2>
-          <p>مثبّت رسمي للكمبيوتر بتحكم كامل بالكيبورد (الأسهم/WASD + Z/X/C). إن ظهر تنبيه SmartScreen اضغط More info ثم Run anyway.</p>
-        </div>
-        <a class="dl-btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple-Setup.exe">تحميل UndertalePurple-Setup.exe</a>
-      </div>
-
-      <div class="card">
-        <div>
-          <h2>🖥️ ماك (macOS)</h2>
-          <p>نسخة Universal تعمل على أجهزة Apple Silicon وIntel. افتح الـ DMG واسحب اللعبة للتطبيقات، ثم كليك يمين ← Open.</p>
-        </div>
-        <a class="dl-btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple.dmg">تحميل UndertalePurple.dmg</a>
-      </div>
-
-      <div class="card">
-        <div>
-          <h2>📦 ملفات الويب (Web ZIP)</h2>
-          <p>كود اللعبة الكامل بصيغة HTML/CSS/JS للتعديل المباشر أو الاستضافة المحلية.</p>
-        </div>
-        <a class="dl-btn" href="https://github.com/Reosuors/Undertale-Purple/releases/latest/download/UndertalePurple-Web.zip">تحميل UndertalePurple-Web.zip</a>
-      </div>
-    </section>
-
-    <p class="foot">
-      آيفون (iOS): افتح <a href="https://undertale-purple.sites.tab.bot/">الرابط في Safari</a> واضغط مشاركة ← إضافة إلى الشاشة الرئيسية.<br />
-      الكود المصدري: <a href="https://github.com/Reosuors/Undertale-Purple">github.com/Reosuors/Undertale-Purple</a>
-    </p>
+    </div>
+    <div class="box note" id="t-notes">
+      <strong>* ملاحظات التثبيت:</strong><br/>
+      • <strong>أندرويد:</strong> نزّل ملف APK واضغط تثبيت (اسمح بالتثبيت من مصادر غير معروفة إن طلب).<br/>
+      • <strong>آيفون (Safari):</strong> افتح رابط الويب ← مشاركة ← إضافة إلى الشاشة الرئيسية.<br/>
+      • <strong>ويندوز:</strong> إذا ظهر تنبيه SmartScreen اضغط <em>More info</em> ← <em>Run anyway</em>.<br/>
+      • <strong>ماك:</strong> كليك يمين على التطبيق ← Open لأول مرة.
+    </div>
   </div>
+  <script>
+    let ar = true;
+    function toggleL() {
+      ar = !ar;
+      document.documentElement.dir = ar ? 'rtl' : 'ltr';
+      document.getElementById('lbtn').textContent = ar ? 'ENGLISH' : 'العربية';
+      document.getElementById('t-desc').textContent = ar
+        ? 'أندرتيل: الروح البنفسجية — قصة «بيرسي» (روح المثابرة) الكاملة بطابع أندرتيل الأصلي 100%: مقدمة مصوّرة بالبيكسل، وحوش أبيض وأسود مفصّلة، نظام القتال بالخيوط البنفسجية، متجر برامبل، قاعة الحكم، و3 نهايات حقيقية.'
+        : 'UNDERTALE: PURPLE — The authentic story of Percy (Soul of Perseverance): sepia pixel-art intro cutscene, high-detail monochrome battle sprites, Purple Soul silk-thread combat, Bramble\'s Shop, Hall of Judgement, and 3 true branching endings.';
+      document.getElementById('b-web').innerHTML = ar ? '▶ العب الآن على الويب<small>موبايل وكمبيوتر — بدون تثبيت</small>' : '▶ Play Now on Web<small>Mobile & PC — Instant Play</small>';
+      document.getElementById('b-apk').innerHTML = ar ? '📱 أندرويد (APK)<small>تثبيت مباشر على الجوال</small>' : '📱 Android (APK)<small>Direct Mobile Install</small>';
+      document.getElementById('b-win').innerHTML = ar ? '💻 ويندوز (Setup.exe)<small>نسخة الكمبيوتر الكاملة</small>' : '💻 Windows (Setup.exe)<small>Desktop Installer</small>';
+      document.getElementById('b-mac').innerHTML = ar ? '🖥️ ماك (DMG)<small>macOS Universal</small>' : '🖥️ macOS (DMG)<small>Universal Desktop App</small>';
+      document.getElementById('b-zip').innerHTML = ar ? '📦 ملفات الويب (ZIP)<small>الكود الكامل للعب أوفلاين</small>' : '📦 Web Source (ZIP)<small>Full Offline Package</small>';
+      document.getElementById('t-notes').innerHTML = ar
+        ? '<strong>* ملاحظات التثبيت:</strong><br/>• <strong>أندرويد:</strong> نزّل ملف APK واضغط تثبيت.<br/>• <strong>آيفون:</strong> افتح رابط الويب في Safari ← مشاركة ← إضافة للشاشة الرئيسية.<br/>• <strong>ويندوز:</strong> عند ظهور SmartScreen اختر More info ← Run anyway.<br/>• <strong>ماك:</strong> كليك يمين ← Open لأول مرة.'
+        : '<strong>* Install Notes:</strong><br/>• <strong>Android:</strong> Download APK and install.<br/>• <strong>iPhone:</strong> Open Web link in Safari → Share → Add to Home Screen.<br/>• <strong>Windows:</strong> On SmartScreen choose More info → Run anyway.<br/>• <strong>macOS:</strong> Right-click → Open on first launch.';
+    }
+  </script>
 </body>
 </html>

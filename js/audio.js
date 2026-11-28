@@ -1,377 +1,228 @@
-// Pure WebAudio 8-bit Chiptune Soundtrack & SFX Engine for UNDERTALE: PURPLE
-// Zero external audio dependencies — works offline on Web, Android APK, Windows & Mac!
+// UNDERTALE: PURPLE — Authentic Chiptune & Music-Box WebAudio OST + SFX
+window.UTAudio = (() => {
+  let ctx = null;
+  let muted = false;
+  let currentTrack = null;
+  let timer = null;
+  let step = 0;
 
-const NOTE_FREQ = {};
-const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-for (let oct = 1; oct <= 7; oct++) {
-  for (let i = 0; i < 12; i++) {
-    const midi = (oct + 1) * 12 + i;
-    NOTE_FREQ[NAMES[i] + oct] = 440 * Math.pow(2, (midi - 69) / 12);
-  }
-}
-
-const TRACKS = {
-  title: {
-    bpm: 112,
-    leadWave: 'triangle',
-    bassWave: 'sine',
-    vol: 0.14,
-    lead: [
-      'D5',null,'A4',null,'F5',null,'E5',null, 'D5',null,'C5',null,'A4',null,null,null,
-      'A#4',null,'D5',null,'F5',null,'G5',null, 'A5',null,'G5',null,'F5',null,'E5',null,
-      'D5',null,'F5',null,'A5',null,'G5',null, 'F5',null,'E5',null,'D5',null,'C5',null,
-      'A#4',null,'C5',null,'D5',null,'E5',null, 'D5',null,null,null,null,null,null,null,
-    ],
-    bass: [
-      'D3',null,'A3',null,'D3',null,'A3',null, 'C3',null,'G3',null,'C3',null,'G3',null,
-      'A#2',null,'F3',null,'A#2',null,'F3',null, 'A2',null,'E3',null,'A2',null,'E3',null,
-      'D3',null,'A3',null,'D3',null,'A3',null, 'F3',null,'C4',null,'F3',null,'C4',null,
-      'G2',null,'D3',null,'A2',null,'E3',null, 'D3',null,'A3',null,'D3',null,null,null,
-    ],
-  },
-  archive: {
-    bpm: 102,
-    leadWave: 'square',
-    bassWave: 'triangle',
-    vol: 0.10,
-    lead: [
-      'D4','F4','A4',null,'G4','F4','E4',null, 'D4','A4','G4','F4','E4',null,null,null,
-      'C4','E4','G4',null,'F4','E4','D4',null, 'A#3','D4','F4','A4','G4',null,null,null,
-      'D5',null,'C5','A#4','A4',null,'G4','F4', 'E4','F4','G4','A4','F4',null,null,null,
-      'A#4','A4','G4','F4','E4',null,'C#4',null, 'D4',null,null,null,null,null,null,null,
-    ],
-    bass: [
-      'D2',null,null,'A2','D2',null,'A2',null, 'D2',null,null,'A2','C#2',null,'A2',null,
-      'C2',null,null,'G2','C2',null,'G2',null, 'A#1',null,null,'F2','A#1',null,'F2',null,
-      'G2',null,'D3',null,'A#2',null,'F3',null, 'A2',null,'E3',null,'D2',null,'A2',null,
-      'G2',null,'A#2',null,'A2',null,'E2',null, 'D2',null,'A2',null,'D2',null,null,null,
-    ],
-  },
-  grotto: {
-    bpm: 118,
-    leadWave: 'triangle',
-    bassWave: 'sine',
-    vol: 0.13,
-    lead: [
-      'E5',null,'B4','G5','F#5',null,'E5',null, 'D5',null,'A4','F#5','E5',null,'D5',null,
-      'C5',null,'G4','E5','D5',null,'C5',null, 'B4',null,'F#4','D5','B4',null,null,null,
-      'E5','F#5','G5',null,'B5',null,'A5','G5', 'F#5',null,'E5','D5','E5',null,null,null,
-      'C5','D5','E5',null,'G5','F#5','E5','D5', 'B4',null,null,null,null,null,null,null,
-    ],
-    bass: [
-      'E3',null,'B3',null,'E3',null,'B3',null, 'D3',null,'A3',null,'D3',null,'A3',null,
-      'C3',null,'G3',null,'C3',null,'G3',null, 'B2',null,'F#3',null,'B2',null,'F#3',null,
-      'E3',null,'B3',null,'G3',null,'D4',null, 'D3',null,'A3',null,'E3',null,'B3',null,
-      'C3',null,'G3',null,'D3',null,'A3',null, 'E3',null,'B3',null,'E3',null,null,null,
-    ],
-  },
-  sanctum: {
-    bpm: 92,
-    leadWave: 'sawtooth',
-    bassWave: 'triangle',
-    vol: 0.09,
-    lead: [
-      'C4',null,null,'D#4','G4',null,'F#4',null, 'G4',null,'A#4',null,'G4',null,null,null,
-      'G#4',null,'G4',null,'F4',null,'D#4',null, 'D4',null,null,'F4','G4',null,null,null,
-      'C5',null,'A#4',null,'G#4',null,'G4',null, 'F4',null,'D#4',null,'D4',null,'B3',null,
-      'C4',null,null,null,'G3',null,null,null, 'C4',null,null,null,null,null,null,null,
-    ],
-    bass: [
-      'C2',null,'G2',null,'C2',null,'G2',null, 'D#2',null,'A#2',null,'D#2',null,'A#2',null,
-      'G#1',null,'D#2',null,'F2',null,'C3',null, 'G1',null,'D2',null,'G1',null,'D2',null,
-      'C2',null,'G2',null,'G#1',null,'D#2',null, 'F1',null,'C2',null,'G1',null,'D2',null,
-      'C2',null,'G2',null,'C2',null,'G2',null, 'C2',null,null,null,null,null,null,null,
-    ],
-  },
-  battle: {
-    bpm: 158,
-    leadWave: 'square',
-    bassWave: 'triangle',
-    vol: 0.10,
-    perc: true,
-    lead: [
-      'E5','E5',null,'G5','A5',null,'G5','E5', 'D5','E5','G5',null,'B4',null,null,null,
-      'C5','C5',null,'E5','G5',null,'F#5','E5', 'D5',null,'B4','D5','E5',null,null,null,
-      'B5','A5','G5','F#5','E5',null,'G5','A5', 'B5',null,'A5','G5','F#5',null,'D5',null,
-      'E5','G5','B5','A5','G5','F#5','E5','D5', 'E5',null,null,null,null,null,null,null,
-    ],
-    bass: [
-      'E2','E3','E2','E3','E2','E3','G2','B2', 'D2','D3','D2','D3','B1','B2','D2','F#2',
-      'C2','C3','C2','C3','C2','C3','E2','G2', 'B1','B2','B1','B2','E2','B2','E2','B2',
-      'G2','G3','G2','G3','E2','E3','E2','E3', 'D2','D3','D2','D3','B1','B2','D2','F#2',
-      'C2','C3','D2','D3','E2','E3','B2','D3', 'E2','E3','E2',null,'E2',null,null,null,
-    ],
-  },
-  boss: {
-    bpm: 172,
-    leadWave: 'square',
-    bassWave: 'sawtooth',
-    vol: 0.10,
-    perc: true,
-    lead: [
-      'D5','F5','A5',null,'G5','F5','E5','D5', 'C#5','E5','A5',null,'G5',null,'E5',null,
-      'D5','F5','A5','A#5','A5','G5','F5','E5', 'D5','C5','A#4','A4','G4',null,'A4',null,
-      'A#4','D5','F5','A#5','A5','G5','F5','D5', 'C5','E5','G5','C6','A#5','A5','G5','E5',
-      'D5','E5','F5','G5','A5','A#5','A5','G5', 'A5',null,'E5',null,'D5',null,null,null,
-    ],
-    bass: [
-      'D2','D3','D2','D3','D2','D3','F2','A2', 'A1','A2','A1','A2','C#2','E2','A2','G2',
-      'D2','D3','F2','A2','G2','F2','E2','C#2', 'D2','C2','A#1','A1','G1','A1','A#1','C2',
-      'A#1','A#2','A#1','A#2','F2','D2','A#1','F2', 'C2','C3','C2','C3','G2','E2','C2','G2',
-      'D2','D3','F2','A2','G2','G3','A2','A3', 'D2','A2','C#3','A2','D2',null,null,null,
-    ],
-  },
-  final: {
-    bpm: 184,
-    leadWave: 'square',
-    bassWave: 'sawtooth',
-    vol: 0.11,
-    perc: true,
-    lead: [
-      'C5','D#5','G5','C6','A#5','G5','F#5','G5', 'G#5','G5','F5','D#5','D5','F5','G5','B5',
-      'C6',null,'A#5','G#5','G5','F5','D#5','C5', 'D5','D#5','F5','G5','G#5','G5','F5','D5',
-      'D#5','G5','A#5','D#6','D6','A#5','G5','D#5', 'F5','G#5','C6','D#6','D6','C6','B5','G5',
-      'C6','B5','C6','D6','D#6','D6','C6','A#5', 'G#5','G5','F5','D#5','D5','G5','C6',null,
-    ],
-    bass: [
-      'C2','C3','G2','C3','C2','C3','A#2','G2', 'G#1','G#2','D#2','G#2','G1','G2','D2','G2',
-      'C2','C3','G2','C3','F2','F3','C3','F2', 'G1','G2','D2','G2','G1','B1','D2','F2',
-      'D#2','D#3','A#2','D#3','D#2','D#3','G2','A#2', 'F2','F3','C3','F3','G2','G3','D3','G2',
-      'C2','C3','G2','C3','G#1','G#2','A#1','A#2', 'F1','F2','G1','G2','C2','G2','C2',null,
-    ],
-  },
-  final2: {
-    bpm: 204,
-    leadWave: 'square',
-    bassWave: 'sawtooth',
-    vol: 0.11,
-    perc: true,
-    lead: [
-      'C6','G5','D#5','C5','D#5','G5','C6','D6', 'D#6','D6','C6','A#5','G#5','G5','F5','G5',
-      'G#5','C6','D#6','C6','G5','B5','D6','B5', 'C6','G5','D#5','G5','C6',null,'B5','G5',
-      'F5','G#5','C6','F6','D#6','C6','G#5','F5', 'D#5','G5','A#5','D#6','D6','A#5','G5','D#5',
-      'D5','F5','G5','B5','D6','F6','D6','B5', 'C6','D6','D#6','F6','G6',null,'C6',null,
-    ],
-    bass: [
-      'C2','C3','C2','C3','D#2','D#3','G2','G3', 'G#1','G#2','A#1','A#2','G1','G2','D2','G2',
-      'G#1','G#2','D#2','G#2','G1','G2','B1','D2', 'C2','C3','G2','C3','C2','D#2','G2','B2',
-      'F1','F2','C2','F2','F1','F2','G#1','C2', 'D#1','D#2','A#1','D#2','D#1','D#2','G1','A#1',
-      'G1','G2','D2','G2','G1','B1','D2','F2', 'C2','C3','G2','C3','C2','G2','C2',null,
-    ],
-  },
-  ending: {
-    bpm: 88,
-    leadWave: 'triangle',
-    bassWave: 'sine',
-    vol: 0.13,
-    lead: [
-      'F5',null,'C5',null,'A5',null,'G5',null, 'F5',null,'E5',null,'D5',null,null,null,
-      'A#4',null,'D5',null,'F5',null,'A5',null, 'G5',null,'F5',null,'E5',null,null,null,
-      'D5',null,'F5',null,'A5',null,'C6',null, 'A#5',null,'A5',null,'G5',null,'F5',null,
-      'E5',null,'G5',null,'C5',null,'E5',null, 'F5',null,null,null,null,null,null,null,
-    ],
-    bass: [
-      'F3',null,'C4',null,'F3',null,'C4',null, 'D3',null,'A3',null,'D3',null,'A3',null,
-      'A#2',null,'F3',null,'A#2',null,'F3',null, 'C3',null,'G3',null,'C3',null,'G3',null,
-      'D3',null,'A3',null,'F3',null,'C4',null, 'A#2',null,'F3',null,'A#2',null,'F3',null,
-      'C3',null,'G3',null,'C3',null,'G3',null, 'F3',null,'C4',null,'F3',null,null,null,
-    ],
-  },
-};
-
-class SoundEngine {
-  constructor() {
-    this.ctx = null;
-    this.muted = false;
-    this.currentTrack = null;
-    this.step = 0;
-    this.timer = null;
-    this.unlocked = false;
-    try {
-      this.muted = localStorage.getItem('utp_muted') === '1';
-    } catch {}
-  }
-
-  unlock() {
-    if (!this.ctx) {
+  function ensure() {
+    if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      try {
-        this.ctx = new AC();
-      } catch { return; }
+      if (AC) ctx = new AC();
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
     }
-    this.unlocked = true;
-    if (this.currentTrack && !this.timer && !this.muted) {
-      this._startLoop();
+    return ctx;
+  }
+
+  function noteFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {
+    if (muted || !freq) return;
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
     }
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
-    try { localStorage.setItem('utp_muted', this.muted ? '1' : '0'); } catch {}
-    if (this.muted) {
-      this._stopLoop();
-    } else if (this.currentTrack) {
-      this.unlock();
-      this._startLoop();
-    }
-    return this.muted;
+  function noise(dur, vol = 0.08, delay = 0) {
+    if (muted) return;
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(g);
+    g.connect(c.destination);
+    src.start(now);
   }
 
-  playTrack(name) {
-    if (this.currentTrack === name && this.timer) return;
-    this.currentTrack = name;
-    this.step = 0;
-    this._stopLoop();
-    if (!name || !TRACKS[name] || this.muted) return;
-    if (this.unlocked) this._startLoop();
-  }
+  // Authentic Undertale-inspired original motifs (MIDI notes, 0 = rest)
+  const TRACKS = {
+    intro: {
+      bpm: 108,
+      leadType: 'triangle', bassType: 'sine', leadVol: 0.11, bassVol: 0.07,
+      lead: [64,0,76,0,71,0,69,0, 76,0,64,0,71,0,0,0, 67,0,74,0,71,0,69,0, 71,0,67,0,64,0,0,0],
+      bass: [48,0,0,0,55,0,0,0, 45,0,0,0,52,0,0,0, 43,0,0,0,50,0,0,0, 48,0,55,0,48,0,0,0],
+    },
+    title: {
+      bpm: 118,
+      leadType: 'square', bassType: 'triangle', leadVol: 0.06, bassVol: 0.08,
+      lead: [69,0,76,0,74,0,72,0, 71,0,72,0,76,0,0,0, 69,0,76,0,79,0,76,0, 74,0,72,0,71,0,0,0],
+      bass: [45,0,52,0,45,0,52,0, 48,0,55,0,48,0,55,0, 41,0,48,0,41,0,48,0, 43,0,50,0,40,0,47,0],
+    },
+    ruins: {
+      bpm: 136,
+      leadType: 'triangle', bassType: 'square', leadVol: 0.10, bassVol: 0.04,
+      lead: [64,69,72,71,69,76, 74,72,71,69,67,64, 65,69,72,74,72,69, 71,0,68,0,64,0],
+      bass: [45,0,52,45,0,52, 48,0,55,48,0,55, 41,0,48,41,0,48, 40,0,47,40,0,47],
+    },
+    caverns: {
+      bpm: 112,
+      leadType: 'sine', bassType: 'triangle', leadVol: 0.10, bassVol: 0.07,
+      lead: [62,0,69,74,77,0,76,74, 72,0,69,67,69,0,0,0, 65,0,72,77,81,0,79,77, 76,0,72,74,69,0,0,0],
+      bass: [38,45,50,45,38,45,50,45, 41,48,53,48,41,48,53,48, 46,53,58,53,46,53,58,53, 45,52,57,52,45,0,0,0],
+    },
+    shop: {
+      bpm: 126,
+      leadType: 'square', bassType: 'triangle', leadVol: 0.055, bassVol: 0.08,
+      lead: [72,0,76,79,76,0,74,72, 74,0,77,74,72,0,69,67, 72,0,76,79,81,0,79,76, 74,76,74,72,72,0,0,0],
+      bass: [48,0,55,0,48,0,55,0, 50,0,57,0,43,0,50,0, 48,0,55,0,45,0,52,0, 50,0,43,0,48,0,0,0],
+    },
+    sanctum: {
+      bpm: 84,
+      leadType: 'triangle', bassType: 'sawtooth', leadVol: 0.09, bassVol: 0.035,
+      lead: [69,0,0,72,71,0,69,0, 64,0,0,67,69,0,0,0, 74,0,0,76,74,0,72,71, 69,0,0,0,68,0,0,0],
+      bass: [45,0,0,0,43,0,0,0, 41,0,0,0,40,0,0,0, 38,0,0,0,41,0,0,0, 40,0,0,0,40,0,0,0],
+    },
+    battle: {
+      bpm: 172,
+      leadType: 'square', bassType: 'triangle', leadVol: 0.065, bassVol: 0.085, perc: true,
+      lead: [69,72,76,72,69,72,79,76, 74,71,67,71,74,76,74,71, 69,72,76,81,79,76,74,72, 71,74,76,79,76,0,71,0],
+      bass: [45,45,52,45,45,45,52,45, 43,43,50,43,43,43,50,43, 41,41,48,41,41,41,48,41, 40,40,47,40,40,47,40,47],
+    },
+    boss: {
+      bpm: 186,
+      leadType: 'square', bassType: 'sawtooth', leadVol: 0.068, bassVol: 0.045, perc: true,
+      lead: [74,74,86,0,81,0,80,79, 77,74,77,79,72,72,86,0, 74,77,81,84,86,84,81,79, 77,76,74,72,74,0,81,0],
+      bass: [50,50,57,50,48,48,55,48, 46,46,53,46,45,45,52,45, 50,50,57,50,48,48,55,48, 46,46,53,46,45,52,57,52],
+    },
+    veyl1: {
+      bpm: 178,
+      leadType: 'sawtooth', bassType: 'triangle', leadVol: 0.055, bassVol: 0.09, perc: true,
+      lead: [69,72,76,79,78,76,72,71, 69,76,81,79,76,74,72,71, 68,71,76,79,76,71,68,71, 74,72,71,69,68,71,76,0],
+      bass: [45,57,45,57,43,55,43,55, 41,53,41,53,40,52,40,52, 40,52,40,52,43,55,43,55, 41,53,40,52,45,0,52,0],
+    },
+    veyl2: {
+      bpm: 204,
+      leadType: 'square', bassType: 'sawtooth', leadVol: 0.072, bassVol: 0.05, perc: true,
+      lead: [76,76,88,83,82,81,79,76, 79,81,74,74,88,83,82,81, 72,72,88,83,82,81,79,76, 71,74,76,79,83,86,88,0],
+      bass: [52,52,64,52,50,50,62,50, 48,48,60,48,47,47,59,47, 45,45,57,45,48,48,60,48, 47,47,59,47,52,55,59,64],
+    },
+    gameover: {
+      bpm: 78,
+      leadType: 'triangle', bassType: 'sine', leadVol: 0.09, bassVol: 0.06,
+      lead: [64,0,69,0,67,0,64,0, 62,0,64,0,60,0,0,0],
+      bass: [45,0,0,0,43,0,0,0, 41,0,0,0,40,0,0,0],
+    },
+    ending: {
+      bpm: 112,
+      leadType: 'triangle', bassType: 'sine', leadVol: 0.11, bassVol: 0.075,
+      lead: [64,0,76,0,71,0,69,0, 76,0,79,0,76,0,74,0, 72,0,76,0,74,0,71,0, 69,0,71,0,72,0,0,0],
+      bass: [48,0,55,0,48,0,55,0, 45,0,52,0,45,0,52,0, 41,0,48,0,43,0,50,0, 48,0,55,0,60,0,0,0],
+    },
+  };
 
-  stopMusic() {
-    this.currentTrack = null;
-    this._stopLoop();
-  }
-
-  _stopLoop() {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
-    }
-  }
-
-  _startLoop() {
-    this._stopLoop();
-    const tr = TRACKS[this.currentTrack];
-    if (!tr) return;
-    const stepMs = (60000 / tr.bpm) / 2; // 8th notes
-    this.timer = setInterval(() => {
-      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-      const idx = this.step % tr.lead.length;
-      const n1 = tr.lead[idx];
-      const n2 = tr.bass[idx];
-      const dur = (stepMs / 1000) * 0.88;
-      if (n1 && NOTE_FREQ[n1]) this._tone(NOTE_FREQ[n1], tr.leadWave, dur, tr.vol);
-      if (n2 && NOTE_FREQ[n2]) this._tone(NOTE_FREQ[n2], tr.bassWave, dur * 1.1, tr.vol * 0.72);
-      if (tr.perc && (idx % 4 === 0)) this._noise(0.03, 0.035, 900);
-      if (tr.perc && (idx % 4 === 2)) this._noise(0.04, 0.04, 2400);
-      this.step++;
-    }, stepMs);
-  }
-
-  _tone(freq, type, dur, vol, slideTo = null) {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-    try {
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.02, dur));
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
-    } catch {}
-  }
-
-  _noise(dur, vol, cutoff = 1800) {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-    try {
-      const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-      const src = this.ctx.createBufferSource();
-      src.buffer = buf;
-      const filt = this.ctx.createBiquadFilter();
-      filt.type = 'bandpass';
-      filt.frequency.value = cutoff;
-      const g = this.ctx.createGain();
-      g.gain.value = vol;
-      src.connect(filt);
-      filt.connect(g);
-      g.connect(this.ctx.destination);
-      src.start();
-    } catch {}
-  }
-
-  sfx(name, voice = 'narrator') {
-    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-    switch (name) {
-      case 'select':
-        this._tone(620, 'square', 0.045, 0.08);
-        break;
-      case 'confirm':
-        this._tone(740, 'square', 0.055, 0.09, 980);
-        break;
-      case 'cancel':
-        this._tone(420, 'square', 0.06, 0.08, 280);
-        break;
-      case 'threadSnap':
-        this._tone(520, 'triangle', 0.055, 0.11, 860);
-        break;
-      case 'slash':
-        this._noise(0.14, 0.14, 2800);
-        this._tone(880, 'sawtooth', 0.12, 0.09, 220);
-        break;
-      case 'enemyHit':
-        this._noise(0.16, 0.15, 650);
-        this._tone(190, 'square', 0.14, 0.12, 85);
-        break;
-      case 'hit':
-        this._noise(0.14, 0.16, 480);
-        this._tone(160, 'sawtooth', 0.16, 0.15, 65);
-        break;
-      case 'heal':
-        this._tone(523, 'triangle', 0.09, 0.12);
-        setTimeout(() => this._tone(659, 'triangle', 0.09, 0.12), 75);
-        setTimeout(() => this._tone(784, 'triangle', 0.16, 0.13), 150);
-        break;
-      case 'spare':
-        this._tone(587, 'triangle', 0.12, 0.12, 880);
-        setTimeout(() => this._tone(880, 'triangle', 0.24, 0.11, 1175), 90);
-        break;
-      case 'save':
-        [523, 659, 784, 1046].forEach((f, i) =>
-          setTimeout(() => this._tone(f, 'triangle', 0.18, 0.12), i * 85)
-        );
-        break;
-      case 'puzzle':
-        [440, 554, 659, 880].forEach((f, i) =>
-          setTimeout(() => this._tone(f, 'square', 0.11, 0.09), i * 70)
-        );
-        break;
-      case 'encounter':
-        this._tone(920, 'square', 0.07, 0.12);
-        setTimeout(() => this._tone(680, 'square', 0.07, 0.12), 75);
-        setTimeout(() => this._tone(1040, 'square', 0.12, 0.12), 150);
-        break;
-      case 'shatter':
-        this._tone(320, 'sawtooth', 0.25, 0.14, 110);
-        setTimeout(() => this._noise(0.32, 0.16, 1200), 220);
-        break;
-      case 'blip': {
-        const voices = {
-          narrator: [440, 'square', 0.032, 0.055],
-          percy: [560, 'triangle', 0.036, 0.07],
-          vesper: [290, 'triangle', 0.042, 0.08],
-          bramble: [230, 'square', 0.038, 0.055],
-          veyl: [185, 'sawtooth', 0.048, 0.06],
-          quillshade: [640, 'square', 0.03, 0.05],
-          cinderbell: [760, 'triangle', 0.036, 0.065],
-        };
-        const [f, w, d, v] = voices[voice] || voices.narrator;
-        this._tone(f + (Math.random() * 24 - 12), w, d, v);
-        break;
+  function playTrack(name) {
+    if (currentTrack === name) return;
+    stopMusic();
+    currentTrack = name;
+    const t = TRACKS[name];
+    if (!t) return;
+    step = 0;
+    const intervalMs = (60 / t.bpm / 2) * 1000;
+    timer = setInterval(() => {
+      if (muted || !ctx || ctx.state !== 'running') return;
+      const i = step % t.lead.length;
+      const ln = t.lead[i];
+      const bn = t.bass[i % t.bass.length];
+      if (ln) tone(noteFreq(ln), intervalMs / 1000 * 0.88, t.leadType, t.leadVol);
+      if (bn) tone(noteFreq(bn), intervalMs / 1000 * 0.92, t.bassType, t.bassVol);
+      if (t.perc) {
+        if (i % 4 === 0) tone(95, 0.07, 'triangle', 0.09, 0, 38);
+        if (i % 4 === 2) noise(0.055, 0.055);
       }
-    }
+      step++;
+    }, intervalMs);
   }
-}
 
-export const audio = new SoundEngine();
+  function stopMusic() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    currentTrack = null;
+  }
+
+  const VOICES = {
+    narrator: [320, 'square', 0.045],
+    vesper: [215, 'triangle', 0.075],
+    patch: [540, 'square', 0.05],
+    bramble: [185, 'square', 0.05],
+    cinderbell: [380, 'triangle', 0.07],
+    veyl: [145, 'sawtooth', 0.055],
+    percy: [340, 'triangle', 0.06],
+    monster: [290, 'square', 0.05],
+  };
+
+  const sfx = {
+    voice(who = 'narrator') {
+      const v = VOICES[who] || VOICES.narrator;
+      const jitter = (Math.random() - 0.5) * 26;
+      tone(v[0] + jitter, 0.042, v[1], v[2]);
+    },
+    move() { tone(520, 0.045, 'square', 0.055); },
+    select() { tone(680, 0.05, 'square', 0.065); tone(920, 0.07, 'square', 0.065, 0.045); },
+    cancel() { tone(360, 0.06, 'square', 0.055, 0, 240); },
+    rail() { tone(640, 0.045, 'triangle', 0.075, 0, 880); },
+    encounter() {
+      tone(580, 0.06, 'square', 0.09);
+      tone(880, 0.07, 'square', 0.09, 0.07);
+      tone(580, 0.06, 'square', 0.09, 0.16);
+      tone(880, 0.09, 'square', 0.09, 0.23);
+    },
+    slash() { noise(0.11, 0.12); tone(900, 0.12, 'sawtooth', 0.07, 0, 210); },
+    hit() { noise(0.18, 0.16); tone(160, 0.22, 'sawtooth', 0.11, 0, 55); },
+    hurt() { noise(0.14, 0.15); tone(220, 0.16, 'square', 0.10, 0, 90); },
+    heal() {
+      [523, 659, 784, 1046].forEach((f, idx) => tone(f, 0.10, 'triangle', 0.08, idx * 0.055));
+    },
+    save() {
+      [587, 740, 880, 1175].forEach((f, idx) => tone(f, 0.14, 'triangle', 0.09, idx * 0.07));
+    },
+    spare() {
+      [440, 554, 659, 880].forEach((f, idx) => tone(f, 0.13, 'sine', 0.08, idx * 0.06));
+    },
+    puzzle() {
+      [440, 587, 740, 880].forEach((f, idx) => tone(f, 0.12, 'square', 0.06, idx * 0.07));
+    },
+    crack() { noise(0.12, 0.14); tone(260, 0.14, 'square', 0.09, 0, 120); },
+    shatter() {
+      noise(0.32, 0.18);
+      [480, 360, 240, 140].forEach((f, idx) => tone(f, 0.15, 'sawtooth', 0.08, idx * 0.04, 70));
+    },
+    slam() { noise(0.18, 0.16); tone(120, 0.35, 'sawtooth', 0.12, 0, 42); },
+  };
+
+  return {
+    unlock: ensure,
+    playTrack,
+    stopMusic,
+    sfx,
+    setMuted(m) { muted = !!m; },
+    isMuted() { return muted; },
+    toggleMute() { muted = !muted; return muted; },
+  };
+})();

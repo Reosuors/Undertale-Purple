@@ -13,6 +13,7 @@ const WEB_ENTRIES = [
   'sw.js',
   'icon.svg',
   'og.jpg',
+  'assets',
   'css',
   'icons',
   'js',
