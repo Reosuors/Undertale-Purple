@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>UNDERTALE: PURPLE — أندرتيل: الروح البنفسجية</title>
+  <meta name="description" content="UNDERTALE: PURPLE — The Story of Perseverance. An original Undertale fan RPG with Purple Thread combat, 3 chapters, original 8-bit soundtrack, and 3 endings. Playable on Mobile & PC." />
+  <meta property="og:title" content="UNDERTALE: PURPLE — أندرتيل: الروح البنفسجية" />
+  <meta property="og:description" content="قصة القلب البنفسجي (روح المثابرة) — لعبة RPG كاملة بـ 3 فصول وقتال الخيوط البنفسجية و3 نهايات، للموبايل والكمبيوتر!" />
+  <meta property="og:image" content="./og.jpg" />
+  <meta name="theme-color" content="#090414" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/game.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <header id="top-bar">
+      <div class="brand">
+        <span class="brand-heart">💜</span>
+        <span>UNDERTALE: PURPLE</span>
+      </div>
+      <div class="bar-actions">
+        <button id="btn-lang" class="tool-btn" type="button" aria-label="Switch Language">EN</button>
+        <button id="btn-pad" class="tool-btn" type="button" aria-label="Toggle Touch Controls">🎮</button>
+        <button id="btn-mute" class="tool-btn" type="button" aria-label="Toggle Audio">🔊</button>
+      </div>
+    </header>
+
+    <main id="stage-wrap">
+      <div id="canvas-frame">
+        <canvas id="game-canvas" width="640" height="480"></canvas>
+      </div>
+    </main>
+
+    <footer id="controls-hint">
+      ARROWS / WASD: Move • Z / ENTER: Confirm • X / SHIFT: Cancel • C: Menu
+    </footer>
+
+    <section id="touch-deck" aria-label="Touch Controls">
+      <div class="deck-strip">
+        <span class="deck-pill">💜 SOUL OF PERSEVERANCE</span>
+        <span class="deck-pill-ar">روح المثابرة</span>
+      </div>
+      <div class="deck-controls">
+      <div id="dpad">
+        <div class="dpad-arm dpad-up" data-dir="up">▲</div>
+        <div class="dpad-arm dpad-down" data-dir="down">▼</div>
+        <div class="dpad-arm dpad-left" data-dir="left">◀</div>
+        <div class="dpad-arm dpad-right" data-dir="right">▶</div>
+        <div class="dpad-center">💜</div>
+      </div>
+
+      <div class="action-pad">
+        <button id="touch-c" class="act-btn" type="button">
+          <span class="btn-key">C</span>
+          <span class="btn-sub">قائمة</span>
+        </button>
+        <div class="ab-row">
+          <button id="touch-x" class="act-btn" type="button">
+            <span class="btn-key">X</span>
+            <span class="btn-sub">رجوع</span>
+          </button>
+          <button id="touch-z" class="act-btn" type="button">
+            <span class="btn-key">Z</span>
+            <span class="btn-sub">تأكيد</span>
+          </button>
+        </div>
+      </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
