@@ -1,0 +1,9 @@
+{
+  "appId": "com.ahmad.undertalepurple",
+  "appName": "Undertale Purple",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#06030c"
+  }
+}
